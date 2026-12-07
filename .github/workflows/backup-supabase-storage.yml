@@ -102,6 +102,7 @@ jobs:
           : > "$known_hosts"
           while IFS= read -r key_line; do
             [ -n "$key_line" ] || continue
+            [[ "$key_line" == \#* ]] && continue
             printf '%s\n' "$key_line" > "$candidate_key"
             fingerprint="$(python3 - "$candidate_key" <<'PY'
           import base64, hashlib, sys
@@ -187,7 +188,8 @@ jobs:
           : > "$known_hosts"
           while IFS= read -r key_line; do
             [ -n "$key_line" ] || continue
-            printf '%s\n' "$key_line" | awk '{print $2, $3}' > "$candidate_key"
+            [[ "$key_line" == \#* ]] && continue
+            printf '%s\n' "$key_line" > "$candidate_key"
             fingerprint="$(python3 - "$candidate_key" <<'PY'
           import base64, hashlib, sys
           parts = open(sys.argv[1], encoding="utf-8").read().split()
