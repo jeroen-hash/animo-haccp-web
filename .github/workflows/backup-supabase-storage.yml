@@ -104,14 +104,14 @@ jobs:
             [ -n "$key_line" ] || continue
             printf '%s\n' "$key_line" > "$candidate_key"
             fingerprint="$(python3 - "$candidate_key" <<'PY'
-import base64, hashlib, sys
-parts = open(sys.argv[1], encoding="utf-8").read().split()
-if len(parts) < 3:
-    raise SystemExit("Invalid SSH host-key record returned by STRATO.")
-blob = base64.b64decode(parts[2], validate=True)
-print("SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("="))
-PY
-)"
+          import base64, hashlib, sys
+          parts = open(sys.argv[1], encoding="utf-8").read().split()
+          if len(parts) < 3:
+              raise SystemExit("Invalid SSH host-key record returned by STRATO.")
+          blob = base64.b64decode(parts[2], validate=True)
+          print("SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("="))
+          PY
+          )"
             if [ "$fingerprint" = "$SFTP_HOST_KEY_SHA256" ]; then
               printf '%s\n' "$key_line" >> "$known_hosts"
             fi
