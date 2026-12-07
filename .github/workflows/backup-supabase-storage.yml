@@ -10,6 +10,11 @@ on:
         type: boolean
   schedule:
     - cron: '30 2 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/backup-supabase-storage.yml'
 
 permissions:
   contents: read
@@ -97,8 +102,16 @@ jobs:
           : > "$known_hosts"
           while IFS= read -r key_line; do
             [ -n "$key_line" ] || continue
-            printf '%s\n' "$key_line" | awk '{print $2, $3}' > "$candidate_key"
-            fingerprint="$(ssh-keygen -lf "$candidate_key" -E sha256 | awk '{print $2}')"
+            printf '%s\n' "$key_line" > "$candidate_key"
+            fingerprint="$(python3 - "$candidate_key" <<'PY'
+import base64, hashlib, sys
+parts = open(sys.argv[1], encoding="utf-8").read().split()
+if len(parts) < 3:
+    raise SystemExit("Invalid SSH host-key record returned by STRATO.")
+blob = base64.b64decode(parts[2], validate=True)
+print("SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("="))
+PY
+)"
             if [ "$fingerprint" = "$SFTP_HOST_KEY_SHA256" ]; then
               printf '%s\n' "$key_line" >> "$known_hosts"
             fi
