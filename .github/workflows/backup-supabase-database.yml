@@ -169,6 +169,7 @@ jobs:
           : > "$known_hosts"
           while IFS= read -r key_line; do
             [ -n "$key_line" ] || continue
+            [[ "$key_line" == \#* ]] && continue
             printf '%s\n' "$key_line" > "$candidate"
             fingerprint="$(python3 - "$candidate" <<'PY'
           import base64, hashlib, sys
@@ -253,6 +254,7 @@ jobs:
           : > "$known_hosts"
           while IFS= read -r key_line; do
             [ -n "$key_line" ] || continue
+            [[ "$key_line" == \#* ]] && continue
             printf '%s\n' "$key_line" > "$candidate"
             fingerprint="$(python3 - "$candidate" <<'PY'
           import base64, hashlib, sys
