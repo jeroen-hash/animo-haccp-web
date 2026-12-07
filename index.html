@@ -1184,7 +1184,7 @@ async function continueToCloudApp(){
     if(!subscription.accessAllowed){
       window.FAVVOfflineMode=false;
       window.FAVVOfflineAccessExpired=false;
-      navigate('subscription');
+      window.FAVVNavigate?.('subscription');
       openLocalApp();
       toast(subscription.billingAllowed
         ? 'Je proefperiode is afgelopen. Kies een abonnement om verder te gaan.'
